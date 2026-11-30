@@ -90,6 +90,87 @@ class OrderStatusService
     }
 
     /**
+     * Atomically and idempotently apply a verified Midtrans webhook notification.
+     *
+     * @param  array{
+     *     payment_status: string,
+     *     should_cancel_order: bool,
+     *     transaction_id?: string|null,
+     *     transaction_status: string,
+     *     payment_type?: string|null
+     * }  $notification
+     */
+    public function applyMidtransNotification(Order $order, array $notification): Order
+    {
+        return DB::transaction(function () use ($order, $notification): Order {
+            $lockedOrder = Order::query()
+                ->whereKey($order->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $targetPaymentStatus = $notification['payment_status'];
+            $shouldCancelOrder = (bool) $notification['should_cancel_order'];
+            $rawStatus = $notification['transaction_status'];
+            $transactionId = $notification['transaction_id'] ?? null;
+            $paymentType = $notification['payment_type'] ?? null;
+
+            // Terminal/already-cancelled guard: never restore stock twice or mark cancelled order as paid.
+            if ($lockedOrder->order_status === Order::ORDER_STATUS_CANCELLED) {
+                return $lockedOrder->load('items');
+            }
+
+            // Never downgrade a paid order to pending/failed from stale or out-of-order webhooks.
+            if (
+                $lockedOrder->payment_status === Order::PAYMENT_STATUS_PAID
+                && $targetPaymentStatus !== Order::PAYMENT_STATUS_REFUNDED
+            ) {
+                return $lockedOrder->load('items');
+            }
+
+            // Terminal refunded state cannot transition further.
+            if ($lockedOrder->payment_status === Order::PAYMENT_STATUS_REFUNDED) {
+                return $lockedOrder->load('items');
+            }
+
+            // Exact duplicate notification guard.
+            if (
+                $lockedOrder->payment_status === $targetPaymentStatus
+                && $lockedOrder->midtrans_transaction_status === $rawStatus
+                && $lockedOrder->midtrans_transaction_id === $transactionId
+            ) {
+                return $lockedOrder->load('items');
+            }
+
+            if (
+                $shouldCancelOrder
+                && $lockedOrder->order_status !== Order::ORDER_STATUS_COMPLETED
+            ) {
+                $this->restoreStockForOrder($lockedOrder);
+                $lockedOrder->order_status = Order::ORDER_STATUS_CANCELLED;
+            }
+
+            $lockedOrder->payment_status = $targetPaymentStatus;
+            $lockedOrder->midtrans_transaction_status = $rawStatus;
+
+            if ($transactionId !== null && $transactionId !== '') {
+                $lockedOrder->midtrans_transaction_id = $transactionId;
+            }
+
+            if ($paymentType !== null && $paymentType !== '') {
+                $lockedOrder->midtrans_payment_type = $paymentType;
+            }
+
+            if ($targetPaymentStatus === Order::PAYMENT_STATUS_PAID) {
+                $lockedOrder->paid_at = $lockedOrder->paid_at ?? now();
+            }
+
+            $lockedOrder->save();
+
+            return $lockedOrder->load('items');
+        });
+    }
+
+    /**
      * @throws ValidationException
      */
     private function assertValidOrderTransition(string $current, string $target): void

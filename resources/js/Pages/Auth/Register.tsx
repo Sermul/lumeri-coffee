@@ -2,9 +2,11 @@ import { type FormEvent, useState } from 'react';
 import { Link, useForm } from '@inertiajs/react';
 import { Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
+import { useLanguage } from '@/Contexts/LanguageContext';
 import { MainLayout } from '@/Layouts/MainLayout';
 
 export default function Register() {
+    const { t } = useLanguage();
     const [showPassword, setShowPassword] = useState(false);
 
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -23,20 +25,22 @@ export default function Register() {
     };
 
     return (
-        <MainLayout title="Register — LUMÉRI Coffee">
+        <MainLayout title={t('Register — LUMÉRI Coffee', 'Daftar — LUMÉRI Coffee')}>
             <section className="py-14 sm:py-20">
                 <div className="lumeri-container">
                     <div className="mx-auto max-w-md rounded-md border border-warm-beige bg-pure-white p-8 sm:p-10">
                         <div className="mb-8 text-center">
                             <p className="text-xs font-semibold tracking-[0.22em] text-caramel uppercase">
-                                Join LUMÉRI
+                                {t('Join LUMÉRI', 'Bergabung dengan LUMÉRI')}
                             </p>
                             <h1 className="mt-2 font-serif text-3xl font-medium text-espresso">
-                                Create Your Account
+                                {t('Create Your Account', 'Buat Akun Anda')}
                             </h1>
                             <p className="mt-2 text-sm text-muted-foreground">
-                                Enjoy seamless ordering, saved addresses, and
-                                order tracking.
+                                {t(
+                                    'Enjoy seamless ordering, saved addresses, and order tracking.',
+                                    'Nikmati pemesanan praktis, alamat tersimpan, dan pelacakan pesanan.',
+                                )}
                             </p>
                         </div>
 
@@ -46,7 +50,7 @@ export default function Register() {
                                     htmlFor="name"
                                     className="mb-1.5 block text-xs font-medium tracking-wide text-espresso uppercase"
                                 >
-                                    Full Name
+                                    {t('Full Name', 'Nama Lengkap')}
                                 </label>
                                 <input
                                     id="name"
@@ -72,7 +76,7 @@ export default function Register() {
                                     htmlFor="email"
                                     className="mb-1.5 block text-xs font-medium tracking-wide text-espresso uppercase"
                                 >
-                                    Email Address
+                                    {t('Email Address', 'Alamat Email')}
                                 </label>
                                 <input
                                     id="email"
@@ -98,7 +102,7 @@ export default function Register() {
                                     htmlFor="password"
                                     className="mb-1.5 block text-xs font-medium tracking-wide text-espresso uppercase"
                                 >
-                                    Password
+                                    {t('Password', 'Kata Sandi')}
                                 </label>
                                 <div className="relative">
                                     <input
@@ -145,7 +149,7 @@ export default function Register() {
                                     htmlFor="password_confirmation"
                                     className="mb-1.5 block text-xs font-medium tracking-wide text-espresso uppercase"
                                 >
-                                    Confirm Password
+                                    {t('Confirm Password', 'Konfirmasi Kata Sandi')}
                                 </label>
                                 <input
                                     id="password_confirmation"
@@ -169,18 +173,18 @@ export default function Register() {
                                 className="h-10 w-full bg-espresso text-cream hover:bg-dark-coffee disabled:opacity-60"
                             >
                                 {processing
-                                    ? 'Creating account...'
-                                    : 'Create Account'}
+                                    ? t('Creating account...', 'Membuat akun...')
+                                    : t('Create Account', 'Buat Akun')}
                             </Button>
                         </form>
 
                         <p className="mt-6 text-center text-sm text-muted-foreground">
-                            Already have an account?{' '}
+                            {t('Already have an account?', 'Sudah punya akun?')}{' '}
                             <Link
                                 href="/login"
                                 className="font-medium text-espresso underline decoration-caramel/60 underline-offset-4 hover:text-caramel"
                             >
-                                Sign in
+                                {t('Sign in', 'Masuk')}
                             </Link>
                         </p>
                     </div>

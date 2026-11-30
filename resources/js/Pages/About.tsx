@@ -16,9 +16,9 @@ export default function About() {
         {
             roleEn: 'Founder & Owner',
             roleId: 'Pendiri & Pemilik',
-            nameEn: 'Owner Portrait',
-            nameId: 'Foto Pemilik',
-            image: '/images/team/owner.jpg',
+            nameEn: 'Seri Muliani Lubis',
+            nameId: 'Seri Muliani Lubis',
+            image: '/images/team/owner.png',
             isOwnerSlot: true,
         },
         {
@@ -118,7 +118,7 @@ export default function About() {
                                                 {t('Owner Portrait', 'Foto Pemilik')}
                                             </p>
                                             <p className="mt-1 text-xs text-muted-foreground">
-                                                public/images/team/owner.jpg
+                                                public/images/team/owner.png
                                             </p>
                                         </div>
                                     ) : (

@@ -11,6 +11,8 @@ class Order extends Model
 {
     use HasFactory;
 
+    public const PAYMENT_METHOD_MIDTRANS_SNAP = 'midtrans_snap';
+
     public const PAYMENT_STATUS_PENDING = 'pending';
     public const PAYMENT_STATUS_PAID = 'paid';
     public const PAYMENT_STATUS_FAILED = 'failed';
@@ -38,8 +40,9 @@ class Order extends Model
     ];
 
     /**
-     * Sensitive fields (user_id, subtotal, shipping_cost, total, payment_status, order_status)
-     * are intentionally excluded from $fillable and must be set explicitly on the server.
+     * Sensitive fields (user_id, subtotal, shipping_cost, total, payment_status,
+     * order_status, snap_token, midtrans_*, paid_at) are intentionally excluded
+     * from $fillable and must be set explicitly on the server.
      *
      * @var list<string>
      */
@@ -54,12 +57,20 @@ class Order extends Model
         'payment_method',
     ];
 
+    /**
+     * @var list<string>
+     */
+    protected $hidden = [
+        'snap_token',
+    ];
+
     protected function casts(): array
     {
         return [
             'subtotal' => 'decimal:2',
             'shipping_cost' => 'decimal:2',
             'total' => 'decimal:2',
+            'paid_at' => 'datetime',
         ];
     }
 

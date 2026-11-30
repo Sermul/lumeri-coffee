@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\CheckoutRequest;
 use App\Services\CartService;
 use App\Services\CheckoutService;
+use App\Services\MidtransService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -15,6 +17,7 @@ class CheckoutController extends Controller
     public function __construct(
         private readonly CartService $cartService,
         private readonly CheckoutService $checkoutService,
+        private readonly MidtransService $midtransService,
     ) {}
 
     public function index(Request $request): Response|RedirectResponse
@@ -42,8 +45,21 @@ class CheckoutController extends Controller
             $request->validated(),
         );
 
+        try {
+            $this->midtransService->getOrCreateSnapToken($order);
+        } catch (\Throwable $exception) {
+            Log::warning('Failed to generate Midtrans Snap token after checkout commit.', [
+                'order_number' => $order->order_number,
+                'error' => $exception->getMessage(),
+            ]);
+
+            return redirect()
+                ->route('orders.show', $order)
+                ->with('error', 'Order created, but payment gateway is temporarily unavailable. Please retry payment below.');
+        }
+
         return redirect()
             ->route('orders.show', $order)
-            ->with('success', 'Order placed! Complete the simulated payment below (testing only).');
+            ->with('success', 'Order placed! Complete your payment via Midtrans Snap below.');
     }
 }

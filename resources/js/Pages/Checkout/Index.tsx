@@ -1,7 +1,8 @@
 import { type FormEvent } from 'react';
 import { Link, useForm, usePage } from '@inertiajs/react';
-import { ArrowLeft, CreditCard, MapPin, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, CreditCard, MapPin, ShieldCheck } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
+import { useLanguage } from '@/Contexts/LanguageContext';
 import { MainLayout } from '@/Layouts/MainLayout';
 import { formatRupiah } from '@/lib/format';
 import type { Address, CartSummary, PageProps } from '@/types';
@@ -12,18 +13,20 @@ type CheckoutIndexProps = {
     paymentMethods: string[];
 };
 
-const PAYMENT_LABELS: Record<string, string> = {
-    simulated_card: 'Simulated Card Payment (Demo Only)',
-    simulated_bank_transfer: 'Simulated Bank Transfer (Demo Only)',
-    simulated_ewallet: 'Simulated E-Wallet (Demo Only)',
-};
-
 export default function CheckoutIndex({
     summary,
     addresses,
     paymentMethods,
 }: PageProps<CheckoutIndexProps>) {
+    const { t } = useLanguage();
     const defaultAddressId = addresses.length > 0 ? addresses[0].id : null;
+
+    const paymentLabels: Record<string, string> = {
+        midtrans_snap: t(
+            'Midtrans Snap (QRIS, Virtual Account, E-Wallet, Card)',
+            'Midtrans Snap (QRIS, Virtual Account, E-Wallet, Kartu)',
+        ),
+    };
 
     const { data, setData, post, processing, errors } = useForm<{
         address_id: number | null;
@@ -42,7 +45,7 @@ export default function CheckoutIndex({
         city: '',
         postal_code: '',
         save_address: true,
-        payment_method: paymentMethods[0] ?? 'simulated_card',
+        payment_method: paymentMethods[0] ?? 'midtrans_snap',
     });
 
     const pageErrors = usePage().props.errors as Record<string, string | undefined>;
@@ -56,7 +59,7 @@ export default function CheckoutIndex({
     };
 
     return (
-        <MainLayout title="Checkout — LUMÉRI Coffee">
+        <MainLayout title={t('Checkout — LUMÉRI Coffee', 'Pembayaran — LUMÉRI Coffee')}>
             <section className="border-b border-warm-beige/60 bg-cream py-10 sm:py-14">
                 <div className="lumeri-container">
                     <Link
@@ -64,10 +67,10 @@ export default function CheckoutIndex({
                         className="inline-flex items-center gap-1.5 text-xs font-medium text-espresso hover:text-caramel"
                     >
                         <ArrowLeft className="size-3.5" />
-                        Back to Cart
+                        {t('Back to Cart', 'Kembali ke Keranjang')}
                     </Link>
                     <h1 className="mt-3 font-serif text-4xl font-medium text-espresso">
-                        Checkout
+                        {t('Checkout', 'Pembayaran')}
                     </h1>
                 </div>
             </section>
@@ -91,7 +94,7 @@ export default function CheckoutIndex({
                                 <div className="mb-4 flex items-center gap-2">
                                     <MapPin className="size-4 text-caramel" />
                                     <h2 className="font-serif text-2xl font-medium text-espresso">
-                                        Shipping Address
+                                        {t('Shipping Address', 'Alamat Pengiriman')}
                                     </h2>
                                 </div>
 
@@ -151,7 +154,7 @@ export default function CheckoutIndex({
                                                 }
                                                 className="accent-espresso"
                                             />
-                                            <span>Use a new shipping address</span>
+                                            <span>{t('Use a new shipping address', 'Gunakan alamat pengiriman baru')}</span>
                                         </label>
                                     </div>
                                 )}
@@ -166,7 +169,7 @@ export default function CheckoutIndex({
                                     <div className="grid gap-4 sm:grid-cols-2">
                                         <div>
                                             <label className="mb-1 block text-xs font-medium text-espresso uppercase">
-                                                Recipient Name
+                                                {t('Recipient Name', 'Nama Penerima')}
                                             </label>
                                             <input
                                                 type="text"
@@ -188,7 +191,7 @@ export default function CheckoutIndex({
 
                                         <div>
                                             <label className="mb-1 block text-xs font-medium text-espresso uppercase">
-                                                Phone
+                                                {t('Phone', 'No. Telepon')}
                                             </label>
                                             <input
                                                 type="text"
@@ -210,7 +213,7 @@ export default function CheckoutIndex({
 
                                         <div className="sm:col-span-2">
                                             <label className="mb-1 block text-xs font-medium text-espresso uppercase">
-                                                Street Address
+                                                {t('Street Address', 'Alamat Lengkap')}
                                             </label>
                                             <textarea
                                                 rows={3}
@@ -232,7 +235,7 @@ export default function CheckoutIndex({
 
                                         <div>
                                             <label className="mb-1 block text-xs font-medium text-espresso uppercase">
-                                                City
+                                                {t('City', 'Kota')}
                                             </label>
                                             <input
                                                 type="text"
@@ -254,7 +257,7 @@ export default function CheckoutIndex({
 
                                         <div>
                                             <label className="mb-1 block text-xs font-medium text-espresso uppercase">
-                                                Postal Code
+                                                {t('Postal Code', 'Kode Pos')}
                                             </label>
                                             <input
                                                 type="text"
@@ -287,30 +290,29 @@ export default function CheckoutIndex({
                                                 className="size-4 accent-espresso"
                                             />
                                             <span>
-                                                Save this address to my profile
+                                                {t('Save this address to my profile', 'Simpan alamat ini ke profil saya')}
                                             </span>
                                         </label>
                                     </div>
                                 )}
                             </div>
 
-                            {/* Payment Method (Simulation) */}
+                            {/* Payment Method (Midtrans Snap) */}
                             <div className="rounded-md border border-warm-beige bg-pure-white p-6">
                                 <div className="mb-3 flex items-center gap-2">
                                     <CreditCard className="size-4 text-caramel" />
                                     <h2 className="font-serif text-2xl font-medium text-espresso">
-                                        Payment Method
+                                        {t('Payment Method', 'Metode Pembayaran')}
                                     </h2>
                                 </div>
 
                                 <div className="mb-4 flex items-start gap-2.5 rounded-md border border-caramel/30 bg-cream/60 p-3 text-xs text-dark-coffee">
-                                    <ShieldAlert className="mt-0.5 size-4 shrink-0 text-caramel" />
+                                    <ShieldCheck className="mt-0.5 size-4 shrink-0 text-caramel" />
                                     <span>
-                                        Simulated payment flow for demo and
-                                        testing only. Orders start with{' '}
-                                        <strong>pending</strong> payment status
-                                        and can be simulated on the order detail
-                                        page.
+                                        {t(
+                                            'Secured by Midtrans Snap (Sandbox Mode). After placing your order, you can choose QRIS, Virtual Account, E-Wallet, or Card on the payment popup.',
+                                            'Diproses aman melalui Midtrans Snap (Mode Sandbox). Setelah membuat pesanan, Anda dapat memilih QRIS, Virtual Account, E-Wallet, atau Kartu di jendela pembayaran.',
+                                        )}
                                     </span>
                                 </div>
 
@@ -340,7 +342,7 @@ export default function CheckoutIndex({
                                                 className="accent-espresso"
                                             />
                                             <span>
-                                                {PAYMENT_LABELS[method] ??
+                                                {paymentLabels[method] ??
                                                     method}
                                             </span>
                                         </label>
@@ -358,7 +360,7 @@ export default function CheckoutIndex({
                         {/* Order Summary */}
                         <aside className="rounded-md border border-warm-beige bg-pure-white p-6 lg:col-span-5">
                             <h2 className="font-serif text-2xl font-medium text-espresso">
-                                Order Summary
+                                {t('Order Summary', 'Ringkasan Pesanan')}
                             </h2>
 
                             <ul className="mt-4 divide-y divide-warm-beige/40">
@@ -372,7 +374,7 @@ export default function CheckoutIndex({
                                                 {item.product?.name}
                                             </p>
                                             <p className="text-xs text-muted-foreground">
-                                                Qty: {item.quantity} ×{' '}
+                                                {t('Qty:', 'Jml:')} {item.quantity} ×{' '}
                                                 {formatRupiah(
                                                     item.product?.price ?? 0,
                                                 )}
@@ -397,10 +399,10 @@ export default function CheckoutIndex({
                                     </span>
                                 </div>
                                 <div className="flex justify-between text-muted-foreground">
-                                    <span>Shipping</span>
+                                    <span>{t('Shipping', 'Ongkos Kirim')}</span>
                                     <span className="text-espresso">
                                         {summary.shipping_cost === 0
-                                            ? 'Free'
+                                            ? t('Free', 'Gratis')
                                             : formatRupiah(
                                                   summary.shipping_cost,
                                               )}
@@ -418,8 +420,8 @@ export default function CheckoutIndex({
                                 className="mt-6 h-11 w-full bg-espresso text-cream hover:bg-dark-coffee disabled:opacity-60"
                             >
                                 {processing
-                                    ? 'Placing Order...'
-                                    : 'Confirm & Place Order'}
+                                    ? t('Placing Order...', 'Memproses Pesanan...')
+                                    : t('Confirm & Place Order', 'Konfirmasi & Buat Pesanan')}
                             </Button>
                         </aside>
                     </form>

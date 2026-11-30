@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { ProductCard } from '@/Components/shared/ProductCard';
 import { Button } from '@/Components/ui/button';
+import { useLanguage } from '@/Contexts/LanguageContext';
 import { useSharedProps } from '@/Hooks/useSharedProps';
 import { MainLayout } from '@/Layouts/MainLayout';
 import { formatRupiah } from '@/lib/format';
@@ -24,6 +25,7 @@ export default function ShopShow({
     product,
     relatedProducts,
 }: PageProps<ShopShowProps>) {
+    const { t } = useLanguage();
     const { auth } = useSharedProps();
     const isOutOfStock = product.stock <= 0;
 
@@ -55,13 +57,16 @@ export default function ShopShow({
         }
 
         if (isOutOfStock) {
-            setClientError('This product is currently out of stock.');
+            setClientError(t('This product is currently out of stock.', 'Produk ini sedang habis.'));
             return;
         }
 
         if (data.quantity < 1 || data.quantity > product.stock) {
             setClientError(
-                `Please choose a quantity between 1 and ${product.stock}.`,
+                t(
+                    `Please choose a quantity between 1 and ${product.stock}.`,
+                    `Silakan pilih jumlah antara 1 dan ${product.stock}.`,
+                ),
             );
             return;
         }
@@ -86,7 +91,7 @@ export default function ShopShow({
                             className="inline-flex items-center gap-1.5 font-medium text-espresso transition-colors hover:text-caramel"
                         >
                             <ArrowLeft className="size-3.5" />
-                            Back to Shop
+                            {t('Back to Shop', 'Kembali ke Toko')}
                         </Link>
                         {product.category && (
                             <>
@@ -147,8 +152,8 @@ export default function ShopShow({
                                     }`}
                                 >
                                     {isOutOfStock
-                                        ? 'Out of Stock'
-                                        : `${product.stock} available in stock`}
+                                        ? t('Out of Stock', 'Stok Habis')
+                                        : t(`${product.stock} available in stock`, `${product.stock} tersedia`)}
                                 </span>
                             </div>
 
@@ -220,12 +225,12 @@ export default function ShopShow({
                                     >
                                         <ShoppingBag className="mr-2 size-4" />
                                         {isOutOfStock
-                                            ? 'Out of Stock'
+                                            ? t('Out of Stock', 'Stok Habis')
                                             : processing
-                                              ? 'Adding...'
+                                              ? t('Adding...', 'Menambahkan...')
                                               : auth.user
-                                                ? 'Add to Cart'
-                                                : 'Login to Order'}
+                                                ? t('Add to Cart', 'Tambah ke Keranjang')
+                                                : t('Login to Order', 'Masuk untuk Memesan')}
                                     </Button>
                                 </div>
 
@@ -242,12 +247,12 @@ export default function ShopShow({
                                 {recentlySuccessful && (
                                     <div className="flex items-center gap-2 text-xs font-medium text-caramel">
                                         <Check className="size-4" />
-                                        <span>Added to your cart.</span>
+                                        <span>{t('Added to your cart.', 'Ditambahkan ke keranjang Anda.')}</span>
                                         <Link
                                             href="/cart"
                                             className="underline underline-offset-4 hover:text-espresso"
                                         >
-                                            View Cart
+                                            {t('View Cart', 'Lihat Keranjang')}
                                         </Link>
                                     </div>
                                 )}
@@ -260,10 +265,10 @@ export default function ShopShow({
                         <div className="mt-20 border-t border-warm-beige/60 pt-14">
                             <div className="mb-8">
                                 <p className="text-xs font-semibold tracking-[0.22em] text-caramel uppercase">
-                                    You May Also Enjoy
+                                    {t('You May Also Enjoy', 'Mungkin Anda Juga Suka')}
                                 </p>
                                 <h2 className="mt-2 font-serif text-3xl font-medium text-espresso">
-                                    Related Roasts
+                                    {t('Related Roasts', 'Kopi Terkait')}
                                 </h2>
                             </div>
 

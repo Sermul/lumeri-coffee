@@ -11,8 +11,6 @@ return [
     ],
 
     'payment_methods' => [
-        'simulated_card',
-        'simulated_bank_transfer',
-        'simulated_ewallet',
+        'midtrans_snap',
     ],
 ];

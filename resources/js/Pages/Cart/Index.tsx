@@ -9,6 +9,7 @@ import {
     Trash2,
 } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
+import { useLanguage } from '@/Contexts/LanguageContext';
 import { MainLayout } from '@/Layouts/MainLayout';
 import { formatRupiah } from '@/lib/format';
 import type { CartSummary, PageProps } from '@/types';
@@ -18,6 +19,7 @@ type CartIndexProps = {
 };
 
 export default function CartIndex({ summary }: PageProps<CartIndexProps>) {
+    const { t } = useLanguage();
     const { errors } = usePage<PageProps<CartIndexProps>>().props;
     const [busyItemId, setBusyItemId] = useState<number | null>(null);
 
@@ -42,7 +44,14 @@ export default function CartIndex({ summary }: PageProps<CartIndexProps>) {
             return;
         }
 
-        if (!window.confirm(`Remove "${productName}" from your cart?`)) {
+        if (
+            !window.confirm(
+                t(
+                    `Remove "${productName}" from your cart?`,
+                    `Hapus "${productName}" dari keranjang Anda?`,
+                ),
+            )
+        ) {
             return;
         }
 
@@ -54,14 +63,14 @@ export default function CartIndex({ summary }: PageProps<CartIndexProps>) {
     };
 
     return (
-        <MainLayout title="Your Cart — LUMÉRI Coffee">
+        <MainLayout title={t('Your Cart — LUMÉRI Coffee', 'Keranjang Anda — LUMÉRI Coffee')}>
             <section className="border-b border-warm-beige/60 bg-cream py-12 sm:py-16">
                 <div className="lumeri-container">
                     <p className="text-xs font-semibold tracking-[0.24em] text-caramel uppercase">
-                        LUMÉRI Bag
+                        {t('LUMÉRI Bag', 'Tas LUMÉRI')}
                     </p>
                     <h1 className="mt-2 font-serif text-4xl font-medium text-espresso sm:text-5xl">
-                        Shopping Cart
+                        {t('Shopping Cart', 'Keranjang Belanja')}
                     </h1>
                 </div>
             </section>
@@ -80,16 +89,18 @@ export default function CartIndex({ summary }: PageProps<CartIndexProps>) {
                                 <ShoppingBag className="size-6" />
                             </div>
                             <h2 className="font-serif text-2xl font-medium text-espresso">
-                                Your cart is empty
+                                {t('Your cart is empty', 'Keranjang Anda kosong')}
                             </h2>
                             <p className="mt-2 text-sm text-muted-foreground">
-                                Explore our specialty roasts and brewing gear to
-                                begin your ritual.
+                                {t(
+                                    'Explore our specialty roasts and brewing gear to begin your ritual.',
+                                    'Jelajahi kopi spesialti dan perlengkapan seduh kami untuk memulai ritual Anda.',
+                                )}
                             </p>
                             <div className="mt-6">
                                 <Link href="/shop">
                                     <Button className="bg-espresso px-6 text-cream hover:bg-dark-coffee">
-                                        Explore Collection
+                                        {t('Explore Collection', 'Jelajahi Koleksi')}
                                         <ArrowRight className="ml-1.5 size-4" />
                                     </Button>
                                 </Link>
@@ -139,14 +150,14 @@ export default function CartIndex({ summary }: PageProps<CartIndexProps>) {
                                                                 {product.name}
                                                             </Link>
                                                         ) : (
-                                                            'Unavailable Product'
+                                                            t('Unavailable Product', 'Produk Tidak Tersedia')
                                                         )}
                                                     </h3>
                                                     <p className="text-sm text-muted-foreground">
                                                         {formatRupiah(
                                                             product?.price ?? 0,
                                                         )}{' '}
-                                                        each
+                                                        {t('each', '/ item')}
                                                     </p>
                                                 </div>
                                             </div>
@@ -228,31 +239,33 @@ export default function CartIndex({ summary }: PageProps<CartIndexProps>) {
                             {/* Order Summary */}
                             <aside className="rounded-md border border-warm-beige bg-pure-white p-6 lg:col-span-4">
                                 <h2 className="font-serif text-2xl font-medium text-espresso">
-                                    Order Summary
+                                    {t('Order Summary', 'Ringkasan Pesanan')}
                                 </h2>
 
                                 <div className="mt-5 space-y-3 border-t border-warm-beige/50 pt-4 text-sm">
                                     <div className="flex justify-between text-muted-foreground">
                                         <span>
-                                            Subtotal ({summary.total_quantity}{' '}
-                                            items)
+                                            {t(
+                                                `Subtotal (${summary.total_quantity} items)`,
+                                                `Subtotal (${summary.total_quantity} item)`,
+                                            )}
                                         </span>
                                         <span className="font-medium text-espresso">
                                             {formatRupiah(summary.subtotal)}
                                         </span>
                                     </div>
                                     <div className="flex justify-between text-muted-foreground">
-                                        <span>Estimated Shipping</span>
+                                        <span>{t('Estimated Shipping', 'Estimasi Ongkir')}</span>
                                         <span className="font-medium text-espresso">
                                             {summary.shipping_cost === 0
-                                                ? 'Free'
+                                                ? t('Free', 'Gratis')
                                                 : formatRupiah(
                                                       summary.shipping_cost,
                                                   )}
                                         </span>
                                     </div>
                                     <div className="flex justify-between border-t border-warm-beige/50 pt-3 text-base font-semibold text-espresso">
-                                        <span>Estimated Total</span>
+                                        <span>{t('Estimated Total', 'Estimasi Total')}</span>
                                         <span>
                                             {formatRupiah(summary.total)}
                                         </span>
@@ -262,7 +275,7 @@ export default function CartIndex({ summary }: PageProps<CartIndexProps>) {
                                 <div className="mt-6 space-y-3">
                                     <Link href="/checkout" className="block">
                                         <Button className="h-10 w-full bg-espresso text-cream hover:bg-dark-coffee">
-                                            Proceed to Checkout
+                                            {t('Proceed to Checkout', 'Lanjut ke Pembayaran')}
                                             <ArrowRight className="ml-1.5 size-4" />
                                         </Button>
                                     </Link>
@@ -271,7 +284,7 @@ export default function CartIndex({ summary }: PageProps<CartIndexProps>) {
                                             variant="outline"
                                             className="h-10 w-full border-warm-beige text-espresso hover:border-caramel"
                                         >
-                                            Continue Shopping
+                                            {t('Continue Shopping', 'Lanjut Belanja')}
                                         </Button>
                                     </Link>
                                 </div>

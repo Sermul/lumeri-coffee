@@ -6,6 +6,8 @@ const SOCIAL_LINKS = [
     {
         name: 'Instagram',
         href: 'https://instagram.com',
+        hoverClass:
+            'hover:border-[#DD2A7B] hover:bg-gradient-to-tr hover:from-[#F58529] hover:via-[#DD2A7B] hover:to-[#8134AF] hover:text-white',
         icon: (
             <svg
                 viewBox="0 0 24 24"
@@ -26,6 +28,7 @@ const SOCIAL_LINKS = [
     {
         name: 'Facebook',
         href: 'https://facebook.com',
+        hoverClass: 'hover:border-[#1877F2] hover:bg-[#1877F2] hover:text-white',
         icon: (
             <svg
                 viewBox="0 0 24 24"
@@ -44,6 +47,7 @@ const SOCIAL_LINKS = [
     {
         name: 'YouTube',
         href: 'https://youtube.com',
+        hoverClass: 'hover:border-[#FF0000] hover:bg-[#FF0000] hover:text-white',
         icon: (
             <svg
                 viewBox="0 0 24 24"
@@ -63,6 +67,7 @@ const SOCIAL_LINKS = [
     {
         name: 'X (Twitter)',
         href: 'https://x.com',
+        hoverClass: 'hover:border-white/50 hover:bg-[#000000] hover:text-white',
         icon: (
             <svg
                 viewBox="0 0 24 24"
@@ -117,7 +122,7 @@ export function Footer() {
                                     target="_blank"
                                     rel="noreferrer"
                                     aria-label={social.name}
-                                    className="inline-flex size-9 items-center justify-center rounded-full border border-warm-beige/25 bg-dark-coffee/60 text-warm-beige transition-colors hover:border-caramel hover:bg-caramel hover:text-pure-white"
+                                    className={`inline-flex size-9 items-center justify-center rounded-full border border-warm-beige/25 bg-dark-coffee/60 text-warm-beige transition-all duration-200 ${social.hoverClass}`}
                                 >
                                     {social.icon}
                                 </a>

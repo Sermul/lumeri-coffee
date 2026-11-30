@@ -105,8 +105,37 @@ export interface Order {
     payment_method: string;
     payment_status: PaymentStatus;
     order_status: OrderStatus;
+    midtrans_transaction_id?: string | null;
+    midtrans_transaction_status?: string | null;
+    midtrans_payment_type?: string | null;
+    paid_at?: string | null;
     created_at: string;
     items?: OrderItem[];
+}
+
+export interface MidtransSnapResult {
+    transaction_id?: string;
+    order_id?: string;
+    gross_amount?: string;
+    payment_type?: string;
+    transaction_status?: string;
+    status_message?: string;
+}
+
+declare global {
+    interface Window {
+        snap?: {
+            pay: (
+                snapToken: string,
+                options?: {
+                    onSuccess?: (result: MidtransSnapResult) => void;
+                    onPending?: (result: MidtransSnapResult) => void;
+                    onError?: (result: MidtransSnapResult) => void;
+                    onClose?: () => void;
+                },
+            ) => void;
+        };
+    }
 }
 
 export interface PaginationLink {

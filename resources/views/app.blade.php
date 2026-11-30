@@ -12,6 +12,12 @@
         >
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx'])
+        @if (config('services.midtrans.client_key'))
+            <script
+                src="{{ config('services.midtrans.is_production') ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js' }}"
+                data-client-key="{{ config('services.midtrans.client_key') }}"
+            ></script>
+        @endif
         @inertiaHead
     </head>
     <body class="bg-background text-foreground font-sans antialiased selection:bg-caramel/20 selection:text-espresso">

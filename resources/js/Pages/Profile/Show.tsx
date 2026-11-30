@@ -2,6 +2,7 @@ import { type FormEvent, useState } from 'react';
 import { useForm } from '@inertiajs/react';
 import { Eye, EyeOff, MapPin } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
+import { useLanguage } from '@/Contexts/LanguageContext';
 import { MainLayout } from '@/Layouts/MainLayout';
 import type { Address, PageProps } from '@/types';
 
@@ -19,6 +20,7 @@ export default function ProfileShow({
     user,
     addresses,
 }: PageProps<ProfileShowProps>) {
+    const { t } = useLanguage();
     const [showPasswords, setShowPasswords] = useState(false);
 
     const { data, setData, put, processing, errors, reset, recentlySuccessful } =
@@ -41,14 +43,14 @@ export default function ProfileShow({
     };
 
     return (
-        <MainLayout title="Profile — LUMÉRI Coffee">
+        <MainLayout title={t('Profile — LUMÉRI Coffee', 'Profil — LUMÉRI Coffee')}>
             <section className="border-b border-warm-beige/60 bg-cream py-12 sm:py-16">
                 <div className="lumeri-container">
                     <p className="text-xs font-semibold tracking-[0.24em] text-caramel uppercase">
-                        Account Settings
+                        {t('Account Settings', 'Pengaturan Akun')}
                     </p>
                     <h1 className="mt-2 font-serif text-4xl font-medium text-espresso sm:text-5xl">
-                        Your Profile
+                        {t('Your Profile', 'Profil Anda')}
                     </h1>
                 </div>
             </section>
@@ -58,7 +60,7 @@ export default function ProfileShow({
                     {/* Profile & Password Form */}
                     <div className="rounded-md border border-warm-beige bg-pure-white p-6 sm:p-8 lg:col-span-7">
                         <h2 className="font-serif text-2xl font-medium text-espresso">
-                            Personal Details
+                            {t('Personal Details', 'Data Pribadi')}
                         </h2>
 
                         <form onSubmit={handleSubmit} className="mt-6 space-y-5">
@@ -67,7 +69,7 @@ export default function ProfileShow({
                                     htmlFor="name"
                                     className="mb-1.5 block text-xs font-medium text-espresso uppercase"
                                 >
-                                    Full Name
+                                    {t('Full Name', 'Nama Lengkap')}
                                 </label>
                                 <input
                                     id="name"
@@ -91,7 +93,7 @@ export default function ProfileShow({
                                     htmlFor="email"
                                     className="mb-1.5 block text-xs font-medium text-espresso uppercase"
                                 >
-                                    Email Address
+                                    {t('Email Address', 'Alamat Email')}
                                 </label>
                                 <input
                                     id="email"
@@ -113,7 +115,7 @@ export default function ProfileShow({
                             <div className="border-t border-warm-beige/50 pt-5">
                                 <div className="mb-4 flex items-center justify-between">
                                     <h3 className="font-serif text-xl font-medium text-espresso">
-                                        Change Password (Optional)
+                                        {t('Change Password (Optional)', 'Ubah Kata Sandi (Opsional)')}
                                     </h3>
                                     <button
                                         type="button"
@@ -125,12 +127,12 @@ export default function ProfileShow({
                                         {showPasswords ? (
                                             <>
                                                 <EyeOff className="size-3.5" />
-                                                Hide
+                                                {t('Hide', 'Sembunyikan')}
                                             </>
                                         ) : (
                                             <>
                                                 <Eye className="size-3.5" />
-                                                Show
+                                                {t('Show', 'Tampilkan')}
                                             </>
                                         )}
                                     </button>
@@ -142,7 +144,7 @@ export default function ProfileShow({
                                             htmlFor="current_password"
                                             className="mb-1.5 block text-xs font-medium text-espresso uppercase"
                                         >
-                                            Current Password
+                                            {t('Current Password', 'Kata Sandi Saat Ini')}
                                         </label>
                                         <input
                                             id="current_password"
@@ -172,7 +174,7 @@ export default function ProfileShow({
                                             htmlFor="password"
                                             className="mb-1.5 block text-xs font-medium text-espresso uppercase"
                                         >
-                                            New Password
+                                            {t('New Password', 'Kata Sandi Baru')}
                                         </label>
                                         <input
                                             id="password"
@@ -202,7 +204,7 @@ export default function ProfileShow({
                                             htmlFor="password_confirmation"
                                             className="mb-1.5 block text-xs font-medium text-espresso uppercase"
                                         >
-                                            Confirm New Password
+                                            {t('Confirm New Password', 'Konfirmasi Kata Sandi Baru')}
                                         </label>
                                         <input
                                             id="password_confirmation"
@@ -230,11 +232,11 @@ export default function ProfileShow({
                                     disabled={processing}
                                     className="h-10 bg-espresso px-6 text-cream hover:bg-dark-coffee disabled:opacity-60"
                                 >
-                                    {processing ? 'Saving...' : 'Save Changes'}
+                                    {processing ? t('Saving...', 'Menyimpan...') : t('Save Changes', 'Simpan Perubahan')}
                                 </Button>
                                 {recentlySuccessful && (
                                     <span className="text-xs font-medium text-caramel">
-                                        Profile saved.
+                                        {t('Profile saved.', 'Profil tersimpan.')}
                                     </span>
                                 )}
                             </div>
@@ -246,14 +248,16 @@ export default function ProfileShow({
                         <div className="mb-4 flex items-center gap-2">
                             <MapPin className="size-4 text-caramel" />
                             <h2 className="font-serif text-2xl font-medium text-espresso">
-                                Saved Addresses
+                                {t('Saved Addresses', 'Alamat Tersimpan')}
                             </h2>
                         </div>
 
                         {addresses.length === 0 ? (
                             <p className="text-sm text-muted-foreground">
-                                No saved addresses yet. You can save an address
-                                during checkout.
+                                {t(
+                                    'No saved addresses yet. You can save an address during checkout.',
+                                    'Belum ada alamat tersimpan. Anda dapat menyimpan alamat saat checkout.',
+                                )}
                             </p>
                         ) : (
                             <div className="space-y-3">

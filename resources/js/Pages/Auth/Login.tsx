@@ -2,9 +2,11 @@ import { type FormEvent, useState } from 'react';
 import { Link, useForm } from '@inertiajs/react';
 import { Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
+import { useLanguage } from '@/Contexts/LanguageContext';
 import { MainLayout } from '@/Layouts/MainLayout';
 
 export default function Login() {
+    const { t } = useLanguage();
     const [showPassword, setShowPassword] = useState(false);
 
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -22,20 +24,22 @@ export default function Login() {
     };
 
     return (
-        <MainLayout title="Login — LUMÉRI Coffee">
+        <MainLayout title={t('Login — LUMÉRI Coffee', 'Masuk — LUMÉRI Coffee')}>
             <section className="py-14 sm:py-20">
                 <div className="lumeri-container">
                     <div className="mx-auto max-w-md rounded-md border border-warm-beige bg-pure-white p-8 sm:p-10">
                         <div className="mb-8 text-center">
                             <p className="text-xs font-semibold tracking-[0.22em] text-caramel uppercase">
-                                Welcome Back
+                                {t('Welcome Back', 'Selamat Datang Kembali')}
                             </p>
                             <h1 className="mt-2 font-serif text-3xl font-medium text-espresso">
-                                Sign in to LUMÉRI
+                                {t('Sign in to LUMÉRI', 'Masuk ke LUMÉRI')}
                             </h1>
                             <p className="mt-2 text-sm text-muted-foreground">
-                                Access your saved cart, checkout, and order
-                                history.
+                                {t(
+                                    'Access your saved cart, checkout, and order history.',
+                                    'Akses keranjang tersimpan, pembayaran, dan riwayat pesanan Anda.',
+                                )}
                             </p>
                         </div>
 
@@ -45,7 +49,7 @@ export default function Login() {
                                     htmlFor="email"
                                     className="mb-1.5 block text-xs font-medium tracking-wide text-espresso uppercase"
                                 >
-                                    Email Address
+                                    {t('Email Address', 'Alamat Email')}
                                 </label>
                                 <input
                                     id="email"
@@ -71,7 +75,7 @@ export default function Login() {
                                     htmlFor="password"
                                     className="mb-1.5 block text-xs font-medium tracking-wide text-espresso uppercase"
                                 >
-                                    Password
+                                    {t('Password', 'Kata Sandi')}
                                 </label>
                                 <div className="relative">
                                     <input
@@ -122,7 +126,7 @@ export default function Login() {
                                     }
                                     className="size-4 rounded border-warm-beige accent-espresso"
                                 />
-                                <span>Remember me on this device</span>
+                                <span>{t('Remember me on this device', 'Ingat saya di perangkat ini')}</span>
                             </label>
 
                             <Button
@@ -130,17 +134,17 @@ export default function Login() {
                                 disabled={processing}
                                 className="h-10 w-full bg-espresso text-cream hover:bg-dark-coffee disabled:opacity-60"
                             >
-                                {processing ? 'Signing in...' : 'Sign In'}
+                                {processing ? t('Signing in...', 'Sedang masuk...') : t('Sign In', 'Masuk')}
                             </Button>
                         </form>
 
                         <p className="mt-6 text-center text-sm text-muted-foreground">
-                            New to LUMÉRI?{' '}
+                            {t('New to LUMÉRI?', 'Baru di LUMÉRI?')}{' '}
                             <Link
                                 href="/register"
                                 className="font-medium text-espresso underline decoration-caramel/60 underline-offset-4 hover:text-caramel"
                             >
-                                Create an account
+                                {t('Create an account', 'Buat akun')}
                             </Link>
                         </p>
                     </div>

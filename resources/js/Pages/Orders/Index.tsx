@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { ArrowRight, Package } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
+import { useLanguage } from '@/Contexts/LanguageContext';
 import { MainLayout } from '@/Layouts/MainLayout';
 import { formatRupiah } from '@/lib/format';
 import type { Order, PageProps, PaginatedData } from '@/types';
@@ -26,15 +27,17 @@ function formatStatusBadge(status: string) {
 export default function OrdersIndex({
     orders,
 }: PageProps<OrdersIndexProps>) {
+    const { t } = useLanguage();
+
     return (
-        <MainLayout title="Order History — LUMÉRI Coffee">
+        <MainLayout title={t('Order History — LUMÉRI Coffee', 'Riwayat Pesanan — LUMÉRI Coffee')}>
             <section className="border-b border-warm-beige/60 bg-cream py-12 sm:py-16">
                 <div className="lumeri-container">
                     <p className="text-xs font-semibold tracking-[0.24em] text-caramel uppercase">
-                        Your Account
+                        {t('Your Account', 'Akun Anda')}
                     </p>
                     <h1 className="mt-2 font-serif text-4xl font-medium text-espresso sm:text-5xl">
-                        Order History
+                        {t('Order History', 'Riwayat Pesanan')}
                     </h1>
                 </div>
             </section>
@@ -47,16 +50,18 @@ export default function OrdersIndex({
                                 <Package className="size-6" />
                             </div>
                             <h2 className="font-serif text-2xl font-medium text-espresso">
-                                No orders yet
+                                {t('No orders yet', 'Belum ada pesanan')}
                             </h2>
                             <p className="mt-2 text-sm text-muted-foreground">
-                                When you place an order, you can track its
-                                payment and delivery status here.
+                                {t(
+                                    'When you place an order, you can track its payment and delivery status here.',
+                                    'Setelah Anda membuat pesanan, Anda dapat melacak status pembayaran dan pengiriman di sini.',
+                                )}
                             </p>
                             <div className="mt-6">
                                 <Link href="/shop">
                                     <Button className="bg-espresso px-6 text-cream hover:bg-dark-coffee">
-                                        Explore Collection
+                                        {t('Explore Collection', 'Jelajahi Koleksi')}
                                         <ArrowRight className="ml-1.5 size-4" />
                                     </Button>
                                 </Link>
@@ -92,16 +97,16 @@ export default function OrdersIndex({
                                                     ),
                                                 )}
                                             >
-                                                Payment: {order.payment_status}
+                                                {t('Payment:', 'Pembayaran:')} {order.payment_status}
                                             </span>
                                         </div>
                                         <p className="text-xs text-muted-foreground">
-                                            Placed on{' '}
+                                            {t('Placed on', 'Dipesan pada')}{' '}
                                             {new Date(
                                                 order.created_at,
                                             ).toLocaleDateString()}
                                             {order.items &&
-                                                ` · ${order.items.length} item(s)`}
+                                                ` · ${order.items.length} item`}
                                         </p>
                                     </div>
 
@@ -117,7 +122,7 @@ export default function OrdersIndex({
                                                 size="sm"
                                                 className="border-warm-beige text-espresso hover:border-caramel"
                                             >
-                                                View Details
+                                                {t('View Details', 'Lihat Detail')}
                                             </Button>
                                         </Link>
                                     </div>

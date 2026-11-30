@@ -3,16 +3,21 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Services\MidtransService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class OrderController extends Controller
 {
+    public function __construct(
+        private readonly MidtransService $midtransService,
+    ) {}
+
     public function index(Request $request): Response
     {
         $orders = $request->user()
@@ -34,75 +39,73 @@ class OrderController extends Controller
 
         $order->load('items.product:id,slug,image');
 
+        $canPay = $this->isOrderPayable($order);
+        $snapToken = null;
+        $paymentError = null;
+
+        if ($canPay) {
+            try {
+                $snapToken = $this->midtransService->getOrCreateSnapToken($order);
+            } catch (\Throwable $exception) {
+                Log::warning('Unable to load Midtrans Snap token for order detail.', [
+                    'order_number' => $order->order_number,
+                    'error' => $exception->getMessage(),
+                ]);
+                $paymentError = 'Unable to initialize Midtrans payment right now. Please try refreshing the payment token.';
+            }
+        }
+
         return Inertia::render('Orders/Show', [
             'order' => $order,
-            'isSimulatedPayment' => true,
+            'canPay' => $canPay,
+            'snapToken' => $snapToken,
+            'midtransClientKey' => (string) config('services.midtrans.client_key', ''),
+            'midtransIsProduction' => (bool) config('services.midtrans.is_production', false),
+            'paymentError' => $paymentError,
         ]);
     }
 
     /**
-     * Simulate payment outcome for testing/demo purposes only.
-     * No real payment gateway is connected.
+     * Generate a fresh Midtrans Snap token for an unpaid pending order
+     * (e.g., when a previous Snap token expired) without creating a new order.
      *
      * @throws ValidationException
      */
-    public function simulatePayment(Request $request, Order $order): RedirectResponse
+    public function refreshSnapToken(Request $request, Order $order): RedirectResponse|JsonResponse
     {
         if ((int) $order->user_id !== (int) $request->user()->id) {
             abort(403, 'Unauthorized order access.');
         }
 
-        $validated = $request->validate([
-            'result' => [
-                'required',
-                'string',
-                Rule::in([Order::PAYMENT_STATUS_PAID, Order::PAYMENT_STATUS_FAILED]),
-            ],
-        ]);
-
-        $updatedOrder = DB::transaction(function () use ($request, $order, $validated): Order {
-            $lockedOrder = Order::query()
-                ->whereKey($order->id)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            if ((int) $lockedOrder->user_id !== (int) $request->user()->id) {
-                abort(403, 'Unauthorized order access.');
-            }
-
-            if (in_array($lockedOrder->order_status, [Order::ORDER_STATUS_CANCELLED, Order::ORDER_STATUS_COMPLETED], true)) {
-                throw ValidationException::withMessages([
-                    'payment' => 'Payment cannot be simulated for a cancelled or completed order.',
-                ]);
-            }
-
-            $eligiblePaymentStatuses = [
-                Order::PAYMENT_STATUS_PENDING,
-                Order::PAYMENT_STATUS_FAILED,
-            ];
-
-            if (! in_array($lockedOrder->payment_status, $eligiblePaymentStatuses, true)) {
-                throw ValidationException::withMessages([
-                    'payment' => "Payment cannot be simulated when payment status is '{$lockedOrder->payment_status}'.",
-                ]);
-            }
-
-            $lockedOrder->payment_status = $validated['result'];
-            $lockedOrder->save();
-
-            return $lockedOrder;
-        });
-
-        if ($updatedOrder->payment_status === Order::PAYMENT_STATUS_PAID) {
-            return back()->with(
-                'success',
-                'Simulated payment marked as PAID (demo/testing only — no real payment processed).'
-            );
+        if (! $this->isOrderPayable($order)) {
+            throw ValidationException::withMessages([
+                'payment' => 'A new payment token cannot be generated for this order status.',
+            ]);
         }
 
-        return back()->with(
-            'error',
-            'Simulated payment marked as FAILED (demo/testing only — no real payment processed).'
-        );
+        try {
+            $snapToken = $this->midtransService->getOrCreateSnapToken($order, forceRefresh: true);
+        } catch (\Throwable $exception) {
+            Log::warning('Failed to refresh Midtrans Snap token.', [
+                'order_number' => $order->order_number,
+                'error' => $exception->getMessage(),
+            ]);
+
+            throw ValidationException::withMessages([
+                'payment' => 'Failed to refresh Midtrans payment token. Please try again.',
+            ]);
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['snapToken' => $snapToken]);
+        }
+
+        return back()->with('success', 'Payment token refreshed. You can now proceed with payment.');
+    }
+
+    private function isOrderPayable(Order $order): bool
+    {
+        return $order->order_status === Order::ORDER_STATUS_PENDING
+            && $order->payment_status === Order::PAYMENT_STATUS_PENDING;
     }
 }
