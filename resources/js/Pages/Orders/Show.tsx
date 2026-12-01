@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import axios from 'axios';
 import {
+    AlertCircle,
     ArrowLeft,
     CheckCircle2,
     Clock,
@@ -14,6 +15,7 @@ import { Button } from '@/Components/ui/button';
 import { useLanguage } from '@/Contexts/LanguageContext';
 import { MainLayout } from '@/Layouts/MainLayout';
 import { formatRupiah } from '@/lib/format';
+import { translatePaymentMessage } from '@/lib/paymentMessages';
 import type { Order, PageProps } from '@/types';
 
 type OrderShowProps = {
@@ -21,6 +23,7 @@ type OrderShowProps = {
     canPay: boolean;
     snapToken: string | null;
     midtransClientKey: string;
+    midtransConfigured?: boolean;
     midtransIsProduction: boolean;
     paymentError: string | null;
 };
@@ -35,11 +38,14 @@ export default function OrderShow({
     canPay,
     snapToken,
     midtransClientKey,
+    midtransConfigured = true,
     midtransIsProduction,
     paymentError,
 }: PageProps<OrderShowProps>) {
     const { t } = useLanguage();
     const { errors } = usePage<PageProps<OrderShowProps>>().props;
+    const isMidtransConfigured =
+        Boolean(midtransClientKey) && midtransConfigured;
 
     const [activeSnapToken, setActiveSnapToken] = useState<string | null>(
         snapToken,
@@ -119,7 +125,7 @@ export default function OrderShow({
     };
 
     const handleRefreshToken = async (openAfterRefresh = false) => {
-        if (refreshingToken) {
+        if (!isMidtransConfigured || refreshingToken) {
             return;
         }
 
@@ -144,13 +150,21 @@ export default function OrderShow({
                     ),
                 });
             }
-        } catch {
+        } catch (error) {
+            const backendError = axios.isAxiosError<{
+                errors?: { payment?: string[] };
+            }>(error)
+                ? error.response?.data?.errors?.payment?.[0]
+                : undefined;
+
             setFeedback({
                 type: 'error',
-                message: t(
-                    'Unable to refresh payment token right now. Please try again shortly.',
-                    'Gagal memperbarui token pembayaran saat ini. Silakan coba lagi sebentar.',
-                ),
+                message: backendError
+                    ? translatePaymentMessage(backendError, t)
+                    : t(
+                          'Unable to refresh payment token right now. Please try again shortly.',
+                          'Gagal memperbarui token pembayaran saat ini. Silakan coba lagi sebentar.',
+                      ),
             });
         } finally {
             setRefreshingToken(false);
@@ -158,7 +172,12 @@ export default function OrderShow({
     };
 
     const handlePayNow = () => {
-        if (!canPay || refreshingToken || openingSnap) {
+        if (
+            !canPay ||
+            !isMidtransConfigured ||
+            refreshingToken ||
+            openingSnap
+        ) {
             return;
         }
 
@@ -222,6 +241,11 @@ export default function OrderShow({
     };
 
     const paymentBadge = getPaymentBadge();
+    const rawPaymentError =
+        errors.payment ?? (isMidtransConfigured ? paymentError : null);
+    const translatedPaymentError = rawPaymentError
+        ? translatePaymentMessage(rawPaymentError, t)
+        : null;
 
     return (
         <MainLayout
@@ -459,19 +483,23 @@ export default function OrderShow({
                                     </div>
                                 </div>
 
-                                {!midtransClientKey && (
-                                    <p className="mb-3 rounded border border-amber-300 bg-amber-50 p-2.5 text-xs text-amber-800">
-                                        {t(
-                                            'MIDTRANS_CLIENT_KEY is not configured in .env yet.',
-                                            'MIDTRANS_CLIENT_KEY belum dikonfigurasi di .env.',
-                                        )}
-                                    </p>
+                                {!isMidtransConfigured && (
+                                    <div className="mb-3 flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+                                        <AlertCircle className="mt-0.5 size-4 shrink-0 text-amber-700" />
+                                        <span>
+                                            {t(
+                                                'Payment cannot be completed yet because Midtrans configuration is not available.',
+                                                'Pembayaran belum dapat dilakukan karena konfigurasi Midtrans belum tersedia.',
+                                            )}
+                                        </span>
+                                    </div>
                                 )}
 
-                                {(paymentError || errors.payment) && (
-                                    <p className="mb-3 text-xs text-destructive">
-                                        {paymentError ?? errors.payment}
-                                    </p>
+                                {translatedPaymentError && (
+                                    <div className="mb-3 flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-xs leading-relaxed text-destructive">
+                                        <AlertCircle className="mt-0.5 size-4 shrink-0" />
+                                        <span>{translatedPaymentError}</span>
+                                    </div>
                                 )}
 
                                 {feedback && (
@@ -497,7 +525,7 @@ export default function OrderShow({
                                         disabled={
                                             refreshingToken ||
                                             openingSnap ||
-                                            !midtransClientKey
+                                            !isMidtransConfigured
                                         }
                                         onClick={handlePayNow}
                                         className="w-full bg-espresso text-cream hover:bg-dark-coffee disabled:opacity-60"
@@ -514,7 +542,11 @@ export default function OrderShow({
                                     <Button
                                         type="button"
                                         variant="outline"
-                                        disabled={refreshingToken || openingSnap}
+                                        disabled={
+                                            refreshingToken ||
+                                            openingSnap ||
+                                            !isMidtransConfigured
+                                        }
                                         onClick={() => handleRefreshToken(false)}
                                         className="w-full border-warm-beige text-espresso hover:border-caramel disabled:opacity-60"
                                     >

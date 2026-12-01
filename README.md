@@ -1,12 +1,12 @@
 # LUMÉRI Coffee — Specialty Coffee E-Commerce & 3D Experience
 
-**LUMÉRI Coffee** is a full-stack specialty coffee e-commerce web application featuring an interactive 3D coffee pouch experience, editorial storefront, persistent shopping cart, transactional checkout with simulated payment, user order history, and a role-protected admin dashboard.
+**LUMÉRI Coffee** is a full-stack specialty coffee e-commerce web application featuring an interactive 3D coffee pouch experience, bilingual storefront (`EN`/`ID`), editorial catalog, persistent shopping cart, transactional checkout integrated with **Midtrans Snap (Sandbox Mode)**, webhook-verified order status updates, user order history, and a role-protected admin dashboard.
 
 ---
 
 ## Tech Stack
 
-- **Backend:** PHP 8.3+, Laravel 12, PostgreSQL 17
+- **Backend:** PHP 8.2+, Laravel 12, PostgreSQL 17, Midtrans PHP SDK (`midtrans/midtrans-php`)
 - **Frontend:** Inertia.js v3, React 19, TypeScript, Vite 7
 - **Styling & UI:** Tailwind CSS v4, shadcn/ui, Lucide Icons, Framer Motion
 - **State & 3D:** Zustand, Three.js, React Three Fiber v9, Drei v10
@@ -16,15 +16,16 @@
 ## Key Features
 
 ### Storefront & 3D Experience
-- **Interactive 3D Hero:** Procedural 3D LUMÉRI coffee pouch built with Three.js & React Three Fiber (`OrbitControls`, pointer-reactive tilt, floating animation, `prefers-reduced-motion` support, WebGL fallback, and `React.Suspense` lazy-loading).
+- **Interactive 3D Hero:** Procedural 3D LUMÉRI coffee pouch built with Three.js & React Three Fiber (`OrbitControls` 360° drag rotation, hover pop-out, floating animation, `prefers-reduced-motion` support, WebGL fallback, and `React.Suspense` lazy-loading).
+- **Bilingual Storefront:** Instant `EN` / `ID` language switcher across storefront, checkout, profile, and payment status/error views.
 - **Catalog & Product Detail:** Search (`ILIKE` on PostgreSQL), category filtering by slug, price/name sorting, Laravel pagination, stock indicators, and related products.
 - **Newsletter:** Email subscription with duplicate-safe handling and flash feedback.
 
 ### Customer Flows (`auth` middleware)
 - **Authentication:** Session-based registration (always assigns `customer` role), rate-limited login, and secure logout.
 - **Shopping Cart:** Reusable per-user cart (`carts` + `cart_items`) with server-side stock validation and subtotal/shipping calculation.
-- **Checkout & Simulated Payment:** Atomic `DB::transaction()` with `lockForUpdate()`, server-side shipping rules (`config/coffee.php`), order/address snapshots, and a clearly labeled **Simulated Payment (Demo Only)** flow.
-- **Orders & Profile:** Paginated order history, order detail view, profile & optional password update.
+- **Checkout & Midtrans Snap (Sandbox):** Atomic `DB::transaction()` with `lockForUpdate()`, server-side shipping rules (`config/coffee.php`), order/address snapshots, post-commit Snap Token generation (`MidtransService`), token refresh (`POST /orders/{order}/snap-token`), and SHA-512 verified webhook handling (`POST /webhooks/midtrans`).
+- **Orders & Profile:** Paginated order history, order detail payment status tracking (`Pending`, `Paid`, `Expired`, `Failed`, `Refunded`), profile & optional password update.
 
 ### Admin Dashboard (`auth` + `admin` middleware)
 - **Dashboard Overview:** Total users, products, categories, orders, paid-only revenue, order breakdown by status, and recent orders.
@@ -57,7 +58,7 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Configure your PostgreSQL connection in `.env`:
+Configure your PostgreSQL connection and Midtrans Sandbox keys in `.env`:
 ```env
 APP_ENV=local
 APP_DEBUG=true
@@ -69,8 +70,14 @@ DB_PORT=5432
 DB_DATABASE=coffee_shop
 DB_USERNAME=postgres
 DB_PASSWORD=your_postgres_password
+
+MIDTRANS_SERVER_KEY=your_midtrans_sandbox_server_key
+MIDTRANS_CLIENT_KEY=your_midtrans_sandbox_client_key
+MIDTRANS_IS_PRODUCTION=false
+MIDTRANS_IS_SANITIZED=true
+MIDTRANS_IS_3DS=true
 ```
-> **Production Note:** Always set `APP_ENV=production` and `APP_DEBUG=false` in production environments.
+> **Production Note:** Always set `APP_ENV=production` and `APP_DEBUG=false` in production environments, and keep `MIDTRANS_SERVER_KEY` strictly on the backend (never expose it to frontend code or commit `.env` to Git).
 
 ### 3. Database Creation, Migrations & Seeding
 Create the PostgreSQL databases (development and separate testing database):
@@ -136,5 +143,5 @@ php artisan test
 
 ## Important Implementation Notes
 
-1. **Simulated Payment:** Checkout and order payment actions use a simulated payment flow (`simulated_card`, `simulated_bank_transfer`, `simulated_ewallet`) for demonstration and testing purposes only. No real payment gateway is connected.
+1. **Midtrans Snap Sandbox & Webhook Verification:** Checkout uses `midtrans_snap` via `MidtransService` (generating Snap tokens after the order database transaction commits). Payment status transitions (`paid`, `pending`, `failed`, `refunded`) rely exclusively on backend-verified Midtrans webhook notifications (`POST /webhooks/midtrans`) with SHA-512 signature checks, gross amount checks, idempotency guards, and one-time atomic stock restoration on cancellation/expiry—never frontend Snap callbacks. When `MIDTRANS_SERVER_KEY` or `MIDTRANS_CLIENT_KEY` is not set in `.env`, the Order Detail page degrades gracefully with clear bilingual feedback and disables Snap payment buttons.
 2. **Procedural 3D Coffee Pouch:** The interactive 3D coffee pouch in `resources/js/Components/3d/CoffeeProduct3D.tsx` is constructed procedurally with Three.js geometries and `CanvasTexture` rather than loading an external `.glb`/`.gltf` file. The database `products.model_3d_path` column is ready if custom `.glb` assets are added later under `public/models/`.

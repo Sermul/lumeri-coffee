@@ -1,15 +1,21 @@
 import { useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, X } from 'lucide-react';
+import { useLanguage } from '@/Contexts/LanguageContext';
 import { useSharedProps } from '@/Hooks/useSharedProps';
+import { translatePaymentMessage } from '@/lib/paymentMessages';
 
 export function FlashMessage() {
+    const { t } = useLanguage();
     const { flash } = useSharedProps();
     const [dismissedKey, setDismissedKey] = useState<string | null>(null);
 
     const activeMessage = flash.error
-        ? { type: 'error' as const, text: flash.error }
+        ? { type: 'error' as const, text: translatePaymentMessage(flash.error, t) }
         : flash.success
-          ? { type: 'success' as const, text: flash.success }
+          ? {
+                type: 'success' as const,
+                text: translatePaymentMessage(flash.success, t),
+            }
           : null;
 
     const currentKey = activeMessage

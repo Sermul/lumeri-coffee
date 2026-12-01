@@ -39,6 +39,10 @@ class OrderController extends Controller
 
         $order->load('items.product:id,slug,image');
 
+        $clientKey = (string) config('services.midtrans.client_key', '');
+        $serverKey = (string) config('services.midtrans.server_key', '');
+        $midtransConfigured = $clientKey !== '' && $serverKey !== '';
+
         $canPay = $this->isOrderPayable($order);
         $snapToken = null;
         $paymentError = null;
@@ -51,7 +55,9 @@ class OrderController extends Controller
                     'order_number' => $order->order_number,
                     'error' => $exception->getMessage(),
                 ]);
-                $paymentError = 'Unable to initialize Midtrans payment right now. Please try refreshing the payment token.';
+                $paymentError = $midtransConfigured
+                    ? 'Unable to initialize Midtrans payment right now. Please try refreshing the payment token.'
+                    : 'Midtrans payment configuration is not available yet.';
             }
         }
 
@@ -59,7 +65,8 @@ class OrderController extends Controller
             'order' => $order,
             'canPay' => $canPay,
             'snapToken' => $snapToken,
-            'midtransClientKey' => (string) config('services.midtrans.client_key', ''),
+            'midtransClientKey' => $clientKey,
+            'midtransConfigured' => $midtransConfigured,
             'midtransIsProduction' => (bool) config('services.midtrans.is_production', false),
             'paymentError' => $paymentError,
         ]);

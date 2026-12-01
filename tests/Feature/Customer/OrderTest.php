@@ -58,6 +58,7 @@ class OrderTest extends TestCase
                 ->where('canPay', true)
                 ->where('snapToken', 'snap-token-123')
                 ->where('midtransClientKey', 'SB-Mid-client-public-key')
+                ->where('midtransConfigured', true)
                 ->where('midtransIsProduction', false)
             );
 
@@ -169,6 +170,51 @@ class OrderTest extends TestCase
                     ->where('snapToken', null)
                 );
         }
+    }
+
+    public function test_order_detail_handles_missing_midtrans_keys_gracefully(): void
+    {
+        $customer = User::factory()->create();
+        $order = Order::factory()->create([
+            'user_id' => $customer->id,
+            'payment_status' => Order::PAYMENT_STATUS_PENDING,
+            'order_status' => Order::ORDER_STATUS_PENDING,
+            'snap_token' => null,
+        ]);
+
+        // Case 1: Both Client Key and Server Key are empty
+        config([
+            'services.midtrans.client_key' => '',
+            'services.midtrans.server_key' => '',
+        ]);
+
+        $this->actingAs($customer)
+            ->get(route('orders.show', $order))
+            ->assertStatus(200)
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Orders/Show', false)
+                ->where('canPay', true)
+                ->where('snapToken', null)
+                ->where('midtransClientKey', '')
+                ->where('midtransConfigured', false)
+                ->where('paymentError', 'Midtrans payment configuration is not available yet.')
+            );
+
+        // Case 2: Client Key set, Server Key empty
+        config([
+            'services.midtrans.client_key' => 'SB-Mid-client-only',
+            'services.midtrans.server_key' => '',
+        ]);
+
+        $this->actingAs($customer)
+            ->get(route('orders.show', $order))
+            ->assertStatus(200)
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Orders/Show', false)
+                ->where('canPay', true)
+                ->where('midtransConfigured', false)
+                ->where('paymentError', 'Midtrans payment configuration is not available yet.')
+            );
     }
 
     public function test_customer_cannot_update_order_status_directly(): void
